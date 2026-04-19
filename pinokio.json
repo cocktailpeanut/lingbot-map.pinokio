@@ -1,0 +1,21 @@
+{
+  "title": "LingBot-Map",
+  "description": "NVIDIA launcher for LingBot-Map, a streaming 3D reconstruction viewer from Robbyant.",
+  "icon": "icon.png",
+  "links": [{
+    "title": "LingBot-Map",
+    "links": [{
+      "title": "GitHub",
+      "value": "https://github.com/Robbyant/lingbot-map"
+    }, {
+      "title": "Hugging Face Models",
+      "value": "https://huggingface.co/robbyant/lingbot-map"
+    }, {
+      "title": "Project Website",
+      "value": "https://technology.robbyant.com/lingbot-map"
+    }, {
+      "title": "Paper",
+      "value": "https://arxiv.org/abs/2604.14141"
+    }]
+  }]
+}

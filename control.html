@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LingBot-Map Launchpad</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Geist Sans", "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
+      --bg: #f5f5f2;
+      --bg-accent: #ebebe7;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-strong: #ffffff;
+      --ink: #090909;
+      --muted: #666666;
+      --line: rgba(9, 9, 9, 0.12);
+      --line-strong: rgba(9, 9, 9, 0.2);
+      --shadow: 0 24px 80px -42px rgba(0, 0, 0, 0.35);
+      --radius: 24px;
+      --radius-sm: 16px;
+      --mono: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.96), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(0, 0, 0, 0.04), transparent 28%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-accent) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(9, 9, 9, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(9, 9, 9, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 92%);
+    }
+
+    .page {
+      width: min(1200px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 56px;
+      position: relative;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.76);
+      font-size: 0.92rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .status-pill strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .action-button,
+    .launch-button,
+    .model-button {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--panel-strong);
+      color: var(--ink);
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 150ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .action-button:hover,
+    .launch-button:hover,
+    .model-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(9, 9, 9, 0.34);
+      box-shadow: 0 10px 32px -24px rgba(0, 0, 0, 0.55);
+    }
+
+    .launch-button {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 22px;
+      animation: rise 260ms ease-out both;
+    }
+
+    .panel:nth-child(2) {
+      animation-delay: 40ms;
+    }
+
+    .panel:nth-child(3) {
+      animation-delay: 80ms;
+    }
+
+    .panel:nth-child(4) {
+      animation-delay: 120ms;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .panel-head h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      letter-spacing: -0.03em;
+    }
+
+    .panel-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      max-width: 34ch;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label,
+    .field .label {
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    select,
+    input[type="text"] {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--ink);
+      padding: 0 14px;
+      font: inherit;
+    }
+
+    .segment {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .scene-card {
+      min-height: 104px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .scene-card strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 6px;
+      letter-spacing: -0.03em;
+    }
+
+    .scene-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .scene-card.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .scene-card.active span {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .inline {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .toggle {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+
+    .toggle-copy {
+      display: grid;
+      gap: 3px;
+    }
+
+    .toggle-copy strong {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .toggle-copy small {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--ink);
+    }
+
+    .launch-button,
+    .action-button,
+    .model-button {
+      min-height: 50px;
+      border-radius: 16px;
+      padding: 0 16px;
+      font-weight: 600;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .helper strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .model-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .model-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .model-row strong {
+      display: block;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .model-row span {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      font-family: var(--mono);
+    }
+
+    .status-pill {
+      min-width: 112px;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-pill.ready {
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--ink);
+    }
+
+    .status-pill.missing {
+      background: rgba(9, 9, 9, 0.92);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .empty {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px dashed var(--line-strong);
+      background: rgba(255, 255, 255, 0.52);
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .grid,
+      .segment,
+      .inline {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        width: min(100% - 20px, 1200px);
+        padding-top: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Example Scenes</h2>
+            <p>Bundled scenes with presets that mirror the existing launcher shortcuts.</p>
+          </div>
+          <span id="sceneBadge" class="status-pill missing">church</span>
+        </div>
+
+        <div class="stack">
+          <div class="segment" id="scenePicker">
+            <button class="scene-card active" type="button" data-scene="example/church" data-scene-label="Church" data-mask-sky="true">
+              <strong>Church</strong>
+              <span>Outdoor sample with sky masking turned on by default.</span>
+            </button>
+            <button class="scene-card" type="button" data-scene="example/oxford" data-scene-label="Oxford" data-mask-sky="true">
+              <strong>Oxford</strong>
+              <span>Another outdoor example with the same default masking bias.</span>
+            </button>
+            <button class="scene-card" type="button" data-scene="example/university" data-scene-label="University" data-mask-sky="true">
+              <strong>University</strong>
+              <span>Outdoor campus sequence for the standard reconstruction flow.</span>
+            </button>
+            <button class="scene-card" type="button" data-scene="example/loop" data-scene-label="Loop" data-mask-sky="false">
+              <strong>Loop</strong>
+              <span>Indoor loop sequence with no automatic sky masking.</span>
+            </button>
+          </div>
+
+          <div class="inline">
+            <div class="field">
+              <label for="exampleModel">Model</label>
+              <select id="exampleModel"></select>
+            </div>
+            <div class="field">
+              <label for="examplePreset">Preset</label>
+              <select id="examplePreset">
+                <option value="standard">Standard</option>
+                <option value="low" selected>Low VRAM</option>
+                <option value="ultra">Ultra Low VRAM</option>
+                <option value="windowed">Windowed</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="exampleNote" class="helper"></p>
+          <button id="launchExample" class="launch-button" type="button">Launch Example</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Custom Image Folder</h2>
+            <p>Pick your own folder, keep the same presets, and optionally enable sky masking.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="inline">
+            <div class="field">
+              <label for="imageModel">Model</label>
+              <select id="imageModel"></select>
+            </div>
+            <div class="field">
+              <label for="imagePreset">Preset</label>
+              <select id="imagePreset">
+                <option value="standard">Standard</option>
+                <option value="low" selected>Low VRAM</option>
+                <option value="ultra">Ultra Low VRAM</option>
+                <option value="windowed">Windowed</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="toggle" for="imageMaskSky">
+            <span class="toggle-copy">
+              <strong>Apply sky mask</strong>
+              <small>Filters sky points for cleaner outdoor reconstructions. Usually leave off indoors.</small>
+            </span>
+            <input id="imageMaskSky" type="checkbox">
+          </label>
+
+          <p id="imageNote" class="helper"></p>
+          <button id="launchImages" class="launch-button" type="button">Choose Folder and Launch</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Custom Video</h2>
+            <p>Pick a video file and choose whether you want streaming, fast camera, or windowed behavior.</p>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="inline">
+            <div class="field">
+              <label for="videoModel">Model</label>
+              <select id="videoModel"></select>
+            </div>
+            <div class="field">
+              <label for="videoPreset">Preset</label>
+              <select id="videoPreset">
+                <option value="standard">Streaming Video</option>
+                <option value="fast">Streaming + Fast Camera</option>
+                <option value="low" selected>Low VRAM</option>
+                <option value="windowed">Windowed</option>
+                <option value="ultra">Ultra Low VRAM</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="toggle" for="videoMaskSky">
+            <span class="toggle-copy">
+              <strong>Apply sky mask</strong>
+              <small>Filters sky points for cleaner outdoor reconstructions. Usually leave off indoors.</small>
+            </span>
+            <input id="videoMaskSky" type="checkbox">
+          </label>
+
+          <p id="videoNote" class="helper"></p>
+          <button id="launchVideo" class="launch-button" type="button">Choose Video and Launch</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Models</h2>
+            <p id="modelSummary">Download or refresh the published checkpoints without leaving this page.</p>
+          </div>
+        </div>
+
+        <div id="modelList" class="model-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const asBool = (key) => params.get(key) === "true";
+    const platform = params.get("platform") || "";
+    const backend = params.get("backend") === "flashinfer" ? "flashinfer" : "sdpa";
+
+    const usesFlashinfer = backend === "flashinfer";
+    const modelCatalog = [
+      {
+        value: "checkpoints/lingbot-map.pt",
+        filename: "lingbot-map.pt",
+        label: "Default",
+        detail: "General-purpose checkpoint used by the main examples.",
+        available: asBool("has_default_model")
+      },
+      {
+        value: "checkpoints/lingbot-map-long.pt",
+        filename: "lingbot-map-long.pt",
+        label: "Long",
+        detail: "Windowed long-sequence checkpoint for extended videos.",
+        available: asBool("has_long_model")
+      },
+      {
+        value: "checkpoints/lingbot-map-stage1.pt",
+        filename: "lingbot-map-stage1.pt",
+        label: "Stage 1",
+        detail: "Older stage-1 checkpoint for comparison and testing.",
+        available: asBool("has_stage1_model")
+      }
+    ];
+
+    const availableModels = modelCatalog.filter((item) => item.available);
+    const defaultModelPath = availableModels[0] ? availableModels[0].value : "";
+
+    const state = {
+      selectedScene: {
+        path: "example/church",
+        label: "Church",
+        maskSky: true
+      }
+    };
+
+    const dom = {
+      modelSummary: document.getElementById("modelSummary"),
+      sceneBadge: document.getElementById("sceneBadge"),
+      scenePicker: document.getElementById("scenePicker"),
+      exampleModel: document.getElementById("exampleModel"),
+      examplePreset: document.getElementById("examplePreset"),
+      exampleNote: document.getElementById("exampleNote"),
+      imageModel: document.getElementById("imageModel"),
+      imagePreset: document.getElementById("imagePreset"),
+      imageMaskSky: document.getElementById("imageMaskSky"),
+      imageNote: document.getElementById("imageNote"),
+      videoModel: document.getElementById("videoModel"),
+      videoPreset: document.getElementById("videoPreset"),
+      videoMaskSky: document.getElementById("videoMaskSky"),
+      videoNote: document.getElementById("videoNote"),
+      launchExample: document.getElementById("launchExample"),
+      launchImages: document.getElementById("launchImages"),
+      launchVideo: document.getElementById("launchVideo"),
+      modelList: document.getElementById("modelList")
+    };
+
+    const backendParams = usesFlashinfer ? {} : {
+      use_sdpa: true
+    };
+
+    const windowsLegacyDefaults = usesFlashinfer ? {} : {
+      num_scale_frames: 2
+    };
+
+    const windowsLegacyVideoDefaults = usesFlashinfer ? {
+      fps: 10
+    } : {
+      fps: 10,
+      num_scale_frames: 2,
+      keyframe_interval: 6
+    };
+
+    const lowVram = {
+      ...backendParams,
+      camera_num_iterations: 1,
+      num_scale_frames: 2,
+      keyframe_interval: 6,
+      stride: 2,
+      ...(usesFlashinfer ? {} : { kv_cache_sliding_window: 16 })
+    };
+
+    const ultraLowVram = {
+      ...backendParams,
+      camera_num_iterations: 1,
+      num_scale_frames: 2,
+      keyframe_interval: 8,
+      stride: 4,
+      ...(usesFlashinfer ? {} : { kv_cache_sliding_window: 12 })
+    };
+
+    const windowedLowVram = {
+      ...backendParams,
+      mode: "windowed",
+      window_size: 32,
+      overlap_size: 8,
+      camera_num_iterations: 1,
+      num_scale_frames: 2,
+      stride: 2,
+      ...(usesFlashinfer ? {} : { kv_cache_sliding_window: 16 })
+    };
+
+    const videoWindowedLowVram = {
+      ...backendParams,
+      fps: 10,
+      mode: "windowed",
+      window_size: 64,
+      camera_num_iterations: 1,
+      num_scale_frames: 2,
+      stride: 2,
+      ...(usesFlashinfer ? {} : { kv_cache_sliding_window: 16 })
+    };
+
+    const notes = {
+      example: {
+        standard: usesFlashinfer
+          ? "Default example run with the upstream FlashInfer path."
+          : "Windows-safe standard run with the older conservative defaults restored.",
+        low: "Half-frame preset with lighter camera refinement and tighter cache retention.",
+        ultra: "Quarter-frame preset for the strongest VRAM cut at the cost of density.",
+        windowed: "Windowed image pass for lower memory on large sequences."
+      },
+      image: {
+        standard: usesFlashinfer
+          ? "Default custom image-folder run with the upstream backend."
+          : "Standard image-folder run using the Windows SDPA fallback defaults.",
+        low: "Half-frame low-VRAM preset for custom image folders.",
+        ultra: "Quarter-frame custom-image preset for aggressive memory savings.",
+        windowed: "Windowed custom-image preset when continuous streaming is too heavy."
+      },
+      video: {
+        standard: "Regular streaming video reconstruction.",
+        fast: "Streaming video with fewer camera refinement iterations for faster turnaround.",
+        low: "Half-frame low-VRAM streaming video preset.",
+        windowed: "Windowed video mode for longer runs and more bounded memory.",
+        ultra: "Quarter-frame streaming preset for the strongest video memory cut."
+      }
+    };
+
+    function emitAction(detail) {
+      const params = new URLSearchParams();
+
+      Object.entries(detail).forEach(([key, value]) => {
+        if (value === undefined || value === null || value === false || value === "") {
+          return;
+        }
+
+        params.set(key, String(value));
+      });
+
+      location.href = `launchpad-action.js?${params.toString()}`;
+    }
+
+    function currentModel(selectEl) {
+      return selectEl.value || defaultModelPath || "checkpoints/lingbot-map.pt";
+    }
+
+    function populateSelect(selectEl) {
+      selectEl.innerHTML = "";
+
+      if (!availableModels.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No checkpoint available";
+        selectEl.appendChild(option);
+        selectEl.disabled = true;
+        return;
+      }
+
+      for (const model of modelCatalog) {
+        const option = document.createElement("option");
+        option.value = model.value;
+        option.textContent = model.available ? `${model.label} (${model.filename})` : `${model.label} (${model.filename}, download first)`;
+        option.disabled = !model.available;
+        selectEl.appendChild(option);
+      }
+
+      selectEl.value = defaultModelPath;
+      selectEl.disabled = false;
+    }
+
+    function buildExamplePayload() {
+      const base = {
+        action: "example",
+        image_folder: state.selectedScene.path,
+        model_path: currentModel(dom.exampleModel),
+        mask_sky: state.selectedScene.maskSky
+      };
+
+      switch (dom.examplePreset.value) {
+        case "low":
+          return { ...base, ...lowVram };
+        case "ultra":
+          return { ...base, ...ultraLowVram };
+        case "windowed":
+          return { ...base, ...windowedLowVram };
+        default:
+          return {
+            ...base,
+            ...backendParams,
+            ...windowsLegacyDefaults,
+            ...(state.selectedScene.path === "example/loop" && !usesFlashinfer ? { keyframe_interval: 6 } : {})
+          };
+      }
+    }
+
+    function buildImagePayload() {
+      const base = {
+        action: "images",
+        model_path: currentModel(dom.imageModel),
+        mask_sky: dom.imageMaskSky.checked
+      };
+
+      switch (dom.imagePreset.value) {
+        case "low":
+          return { ...base, ...lowVram };
+        case "ultra":
+          return { ...base, ...ultraLowVram };
+        case "windowed":
+          return { ...base, ...windowedLowVram };
+        default:
+          return {
+            ...base,
+            ...backendParams,
+            ...windowsLegacyDefaults
+          };
+      }
+    }
+
+    function buildVideoPayload() {
+      const base = {
+        action: "video",
+        model_path: currentModel(dom.videoModel),
+        mask_sky: dom.videoMaskSky.checked
+      };
+
+      switch (dom.videoPreset.value) {
+        case "fast":
+          return {
+            ...base,
+            ...windowsLegacyVideoDefaults,
+            camera_num_iterations: 1,
+            ...backendParams
+          };
+        case "low":
+          return {
+            ...base,
+            fps: 10,
+            ...lowVram
+          };
+        case "windowed":
+          return {
+            ...base,
+            ...videoWindowedLowVram
+          };
+        case "ultra":
+          return {
+            ...base,
+            fps: 10,
+            ...ultraLowVram
+          };
+        default:
+          return {
+            ...base,
+            ...backendParams,
+            ...windowsLegacyVideoDefaults
+          };
+      }
+    }
+
+    function setHelperText() {
+      dom.exampleNote.innerHTML = `<strong>${state.selectedScene.label}</strong>: ${notes.example[dom.examplePreset.value]}`;
+      dom.imageNote.innerHTML = notes.image[dom.imagePreset.value];
+      dom.videoNote.innerHTML = notes.video[dom.videoPreset.value];
+    }
+
+    function updateSceneSelection(button) {
+      const buttons = dom.scenePicker.querySelectorAll(".scene-card");
+      buttons.forEach((item) => item.classList.toggle("active", item === button));
+      state.selectedScene = {
+        path: button.dataset.scene,
+        label: button.dataset.sceneLabel,
+        maskSky: button.dataset.maskSky === "true"
+      };
+      dom.sceneBadge.textContent = button.dataset.sceneLabel.toLowerCase();
+      setHelperText();
+    }
+
+    function renderModels() {
+      dom.modelList.innerHTML = "";
+
+      for (const model of modelCatalog) {
+        const row = document.createElement("div");
+        row.className = "model-row";
+
+        const meta = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = `${model.label} checkpoint`;
+        const detail = document.createElement("span");
+        detail.textContent = model.detail;
+        meta.appendChild(title);
+        meta.appendChild(detail);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `status-pill ${model.available ? "ready" : "missing"}`;
+        button.textContent = model.available ? "Refresh" : "Download";
+        button.addEventListener("click", () => {
+          emitAction({
+            action: "model",
+            filename: model.filename
+          });
+        });
+
+        row.appendChild(meta);
+        row.appendChild(button);
+        dom.modelList.appendChild(row);
+      }
+    }
+
+    function renderMeta() {
+      const backendLabel = usesFlashinfer ? "Linux + FlashInfer" : "SDPA fallback";
+      const platformLabel = platform || "nvidia";
+      const missingModels = modelCatalog.length - availableModels.length;
+      dom.modelSummary.textContent = availableModels.length
+        ? `${availableModels.length} checkpoint${availableModels.length === 1 ? "" : "s"} ready to launch.${missingModels ? ` Download ${missingModels} more from Models to enable them here.` : ""}`
+        : "No model downloaded yet. Use the model buttons below first.";
+
+      if (!availableModels.length) {
+        dom.launchExample.disabled = true;
+        dom.launchImages.disabled = true;
+        dom.launchVideo.disabled = true;
+      }
+
+      document.title = `LingBot-Map Launchpad | ${backendLabel} | ${platformLabel}`;
+    }
+
+    function bindEvents() {
+      dom.scenePicker.querySelectorAll(".scene-card").forEach((button) => {
+        button.addEventListener("click", () => updateSceneSelection(button));
+      });
+
+      dom.examplePreset.addEventListener("change", setHelperText);
+      dom.imagePreset.addEventListener("change", setHelperText);
+      dom.videoPreset.addEventListener("change", setHelperText);
+
+      dom.launchExample.addEventListener("click", () => emitAction(buildExamplePayload()));
+      dom.launchImages.addEventListener("click", () => emitAction(buildImagePayload()));
+      dom.launchVideo.addEventListener("click", () => emitAction(buildVideoPayload()));
+    }
+
+    populateSelect(dom.exampleModel);
+    populateSelect(dom.imageModel);
+    populateSelect(dom.videoModel);
+    renderModels();
+    renderMeta();
+    setHelperText();
+    bindEvents();
+  </script>
+</body>
+</html>
