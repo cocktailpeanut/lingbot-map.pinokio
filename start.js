@@ -43,9 +43,6 @@ module.exports = async (kernel) => {
             event: "/3d viewer at (http:\\/\\/[A-Za-z0-9.:-]+)/i",
             done: true
           }, {
-            event: "/Traceback \\(most recent call last\\):/",
-            kill: true
-          }, {
             event: "/Errno 2.*No such file or directory: ''/i",
             break: false
           }, {
