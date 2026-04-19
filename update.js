@@ -35,6 +35,28 @@ module.exports = async () => {
   })
 
   run.push({
+    method: "shell.run",
+    params: {
+      venv: "env",
+      path: "app",
+      message: [
+        "uv pip install -e \".[vis]\""
+      ]
+    }
+  })
+
+  run.push({
+    method: "script.start",
+    params: {
+      uri: "torch.js",
+      params: {
+        venv: "env",
+        path: "app"
+      }
+    }
+  })
+
+  run.push({
     when: "{{platform === 'linux' && gpu === 'nvidia'}}",
     method: "shell.run",
     params: {
@@ -42,17 +64,6 @@ module.exports = async () => {
       path: "app",
       message: [
         "uv pip install flashinfer-python -i https://flashinfer.ai/whl/cu128/torch2.9/"
-      ]
-    }
-  })
-
-  run.push({
-    method: "shell.run",
-    params: {
-      venv: "env",
-      path: "app",
-      message: [
-        "uv pip install -e \".[vis]\""
       ]
     }
   })
