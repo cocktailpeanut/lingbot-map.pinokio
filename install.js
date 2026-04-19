@@ -67,12 +67,6 @@ module.exports = {
           filename: "lingbot-map.pt"
         }
       }
-    },
-    {
-      method: "fs.link",
-      params: {
-        venv: "app/env"
-      }
     }
   ]
 }

@@ -48,6 +48,9 @@ module.exports = async (kernel) => {
           }, {
             event: "/Errno 2.*No such file or directory: ''/i",
             break: false
+          }, {
+            event: "/ValueError.*unsupported.*http.*method/i",
+            break: false
           }]
         }
       },
